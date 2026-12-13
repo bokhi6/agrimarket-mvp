@@ -25,6 +25,8 @@ export function Catalogo() {
         <b>Compre directo a quien cultiva.</b>
         <span className="sub">Usted ve el precio del productor, pide en un formulario corto y acuerdan la entrega por WhatsApp.</span>
       </div>
+      <div className="catalogo">
+      <aside className="filtros" aria-label="Búsqueda y filtros">
       <div className="buscar">
         <Svg html={ICO.lupa} />
         <label htmlFor="q" className="solo-lector">Buscar productos</label>
@@ -45,6 +47,8 @@ export function Catalogo() {
           <button key={c} className="chip" aria-pressed={c === f.categoria} onClick={() => cambiar("categoria", c)}>{c}</button>
         ))}
       </div>
+      </aside>
+      <section className="resultados" aria-label="Productos">
       {lista && (
         <p className="sub" style={{ fontSize: ".9rem" }} aria-live="polite">
           {lista.length} {lista.length === 1 ? "producto" : "productos"}{f.q.trim() ? ` para «${f.q.trim()}»` : ""} · más recientes primero
@@ -75,6 +79,8 @@ export function Catalogo() {
           <button className="btn btn-s" onClick={() => setF({ q: "", categoria: "Todas", depto: "Todos" })}>Limpiar filtros</button>
         </div>
       ))}
+      </section>
+      </div>
       <p className="pie">
         AgriMarket · MVP académico · Los datos se guardan en este navegador.{" "}
         <button className="link" style={{ minHeight: 0, fontSize: "inherit" }} onClick={() => confirm("¿Restablecer los datos de ejemplo? Se borrará lo creado en este navegador.") && reiniciar()}>Restablecer datos de ejemplo</button>
@@ -92,7 +98,9 @@ export function Producto({ id }) {
   const pr = p.productor;
   return (
     <Marco atras="inicio" titulo={p.categoria}>
+      <div className="detalle">
       <Foto producto={p} clase="foto det-foto" />
+      <div className="col-info">
       <div style={{ display: "grid", gap: 4 }}>
         <h2>{p.nombre}</h2>
         <span className="precio" style={{ fontSize: "1.5rem" }}>{pesos(p.precio)} <small>precio por {p.unidad}</small></span>
@@ -116,6 +124,8 @@ export function Producto({ id }) {
           ? <button className="btn btn-p full" onClick={() => ir("solicitar/" + p.id)}>Solicitar este producto</button>
           : <div className="aviso amarillo">Este producto está agotado por ahora.</div>}
       </div>
+      </div>
+      </div>
     </Marco>
   );
 }
@@ -129,7 +139,7 @@ export function PerfilPublico({ id }) {
   if (!pr) return <NoEncontrado />;
   return (
     <Marco atras={true} titulo="Productor">
-      <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+      <div className="perfil-cab" style={{ display: "flex", gap: 14, alignItems: "center" }}>
         <Avatar productor={pr} tam={64} />
         <div><h2 style={{ fontSize: "1.3rem" }}>{pr.nombre}</h2><span className="sub">{[pr.municipio, pr.depto].filter(Boolean).join(", ")}</span></div>
       </div>
@@ -172,7 +182,7 @@ export function Solicitar({ id }) {
   }
 
   return (
-    <Marco atras={"producto/" + id} titulo="Solicitud de compra">
+    <Marco atras={"producto/" + id} titulo="Solicitud de compra" ancho="estrecho">
       <div className="item" style={{ border: "1px solid var(--borde)", borderRadius: "var(--r)" }}>
         <Foto producto={p} clase="mini" />
         <div className="t"><b>{p.nombre}</b><span className="sub" style={{ fontSize: ".9rem" }}>{pesos(p.precio)} por {p.unidad} · {p.productor.nombre}</span></div>
@@ -213,7 +223,7 @@ export function Enviada({ codigo }) {
   if (!s) return <NoEncontrado />;
   const enlace = location.href.replace(/#.*$/, "") + "#/seguimiento/" + s.codigo;
   return (
-    <Marco nav="cons">
+    <Marco nav="cons" ancho="estrecho">
       <div className="ok-grande">
         <span className="circ"><Svg html={ICO.check} /></span>
         <h2>Solicitud enviada</h2>
@@ -244,7 +254,7 @@ export function Seguimiento({ codigo }) {
 
   if (!codigo) {
     return (
-      <Marco nav="cons">
+      <Marco nav="cons" ancho="medio">
         <h2>Mis pedidos</h2>
         <form className="fila" onSubmit={(e) => { e.preventDefault(); buscar.trim() && ir("seguimiento/" + buscar.trim().toUpperCase()); }} style={{ alignItems: "end" }}>
           <Campo id="buscar-cod" label="Consultar con código"><input id="buscar-cod" placeholder="AG-XXXXX" value={buscar} onChange={(e) => setBuscar(e.target.value)} /></Campo>
@@ -279,7 +289,7 @@ export function Seguimiento({ codigo }) {
   const pasos = [["Enviada", true, s.creado], ["Vista por el productor", respondida, s.respondido], [s.estado === "rechazada" ? "Rechazada" : "Aceptada", respondida, s.respondido]];
   const msg = `Hola ${s.productor.nombre}, le escribo por mi pedido ${s.codigo} en AgriMarket: ${cantUnidad(s.cantidad, s.unidad)} de ${s.nombreProducto}. ¿Cuándo podemos coordinar la entrega?`;
   return (
-    <Marco atras="seguimiento" titulo="Seguimiento">
+    <Marco atras="seguimiento" titulo="Seguimiento" ancho="estrecho">
       <div style={{ display: "grid", gap: 4 }}>
         <span className="eti">Pedido {s.codigo}</span>
         <h2>{cantUnidad(s.cantidad, s.unidad)} de {s.nombreProducto.toLowerCase()}</h2>

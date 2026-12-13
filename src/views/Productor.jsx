@@ -35,7 +35,7 @@ export function Login() {
     if (p) { await refrescarYo(); avisar(`Bienvenido, ${p.nombre.split(" ")[0]}`); if (ruta[0] === "vender" || ruta[0] === "inicio") ir("panel"); }
   }
   return (
-    <Marco atras="inicio" titulo="Productor">
+    <Marco atras="inicio" titulo="Productor" ancho="estrecho">
       <div style={{ display: "grid", gap: 6 }}><h2>Entrar a mi espacio de venta</h2><p className="sub">Publique sus productos y responda pedidos.</p></div>
       <form className="pila" noValidate onSubmit={entrar}>
         <CampoCelular id="l-celular" valor={d.celular} setValor={(v) => setD({ ...d, celular: v })} />
@@ -68,7 +68,7 @@ export function Registro() {
     if (p) { await refrescarYo(); setPaso(2); }
   }
   if (paso === 1) return (
-    <Marco atras="vender" titulo="Paso 1 de 2">
+    <Marco atras="vender" titulo="Paso 1 de 2" ancho="estrecho">
       <div className="pasos" aria-hidden="true"><span className="on" /><span /></div>
       <div style={{ display: "grid", gap: 6 }}><h2>Cree su cuenta</h2><p className="sub">Solo tres datos. Lo demás puede completarlo después.</p></div>
       <form className="pila" noValidate onSubmit={paso1}>
@@ -105,7 +105,7 @@ function FormPerfil({ titulo, encabezado, pasos, inicial, alGuardar, omitir }) {
     if (p) { await refrescarYo(); alGuardar(); }
   }
   return (
-    <Marco atras={pasos ? undefined : "panel"} titulo={titulo}>
+    <Marco atras={pasos ? undefined : "panel"} titulo={titulo} ancho="estrecho">
       {pasos && <div className="pasos" aria-hidden="true"><span className="on" /><span className="on" /></div>}
       <div style={{ display: "grid", gap: 6 }}><h2>{encabezado}</h2><p className="sub">Esto ayuda a que los compradores confíen en usted.</p></div>
       <form className="pila" noValidate onSubmit={guardar}>
@@ -159,7 +159,7 @@ export function Panel() {
   const pend = sols.filter((s) => s.estado === "pendiente").length;
   async function ocultar(p) { const r = await alternarOculto(sesion, p.id); avisar(r.oculto ? "Producto oculto del catálogo" : "Producto visible otra vez"); cargar(); }
   return (
-    <Marco nav="prod">
+    <Marco nav="prod" ancho="medio">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
         <div><span className="eti">Panel del productor</span><h2>Hola, {yo?.nombre.split(" ")[0]}</h2></div>
         <div style={{ display: "flex", gap: 6 }}>
@@ -231,7 +231,7 @@ export function FormProducto({ id }) {
   }
   if (!cargado) return <Marco atras="panel" titulo="Editar producto" />;
   return (
-    <Marco atras="panel" titulo={editando ? "Editar producto" : "Nuevo producto"}>
+    <Marco atras="panel" titulo={editando ? "Editar producto" : "Nuevo producto"} ancho="estrecho">
       <div style={{ display: "grid", gap: 6 }}><h2>{editando ? "Editar producto" : "Publicar producto"}</h2><p className="sub">{editando ? "Los cambios se ven de inmediato en el catálogo." : "Toma menos de tres minutos."}</p></div>
       <form className="pila" noValidate onSubmit={guardar}>
         <Campo id="p-tipo" label="¿Qué va a vender?" error={err.tipo}>
@@ -286,7 +286,7 @@ export function Solicitudes() {
     } catch (ex) { setError(ex.message); }
   }
   return (
-    <Marco nav="prod">
+    <Marco nav="prod" ancho="medio">
       <div style={{ display: "grid", gap: 4 }}><span className="eti">Bandeja</span><h2>Solicitudes de compra</h2></div>
       {error && <div className="aviso rojo" role="alert">{error}</div>}
       {ultima && (
@@ -296,7 +296,7 @@ export function Solicitudes() {
           <a className="btn btn-wa full" href={enlaceWhatsApp(ultima.celular, msgWa(ultima))} target="_blank" rel="noopener"><Svg html={ICO.wa} />Escribir por WhatsApp</a>
         </div>
       )}
-      {sols && (sols.length ? sols.map((s) => (
+      {sols && (sols.length ? <div className="bandeja">{sols.map((s) => (
         <article className="sol" key={s.codigo}>
           <div className="cab"><b>{s.cliente}</b><Pill estado={s.estado} /></div>
           <span>{cantUnidad(s.cantidad, s.unidad)} de <b>{s.nombreProducto.toLowerCase()}</b> · {pesos(s.cantidad * s.precioUnitario)}</span>
@@ -312,7 +312,7 @@ export function Solicitudes() {
             <a className="btn btn-wa" href={enlaceWhatsApp(s.celular, msgWa(s))} target="_blank" rel="noopener"><Svg html={ICO.wa} />WhatsApp · {celularBonito(s.celular)}</a>
           )}
         </article>
-      )) : (
+      ))}</div> : (
         <div className="vacio"><b>Aún no tiene solicitudes.</b><span className="sub">Cuando un comprador pida uno de sus productos, aparecerá aquí.</span></div>
       ))}
     </Marco>
@@ -327,7 +327,7 @@ export function Reportes() {
   if (!r) return <Marco nav="prod" />;
   const max = Math.max(1, ...r.porProducto.map((x) => x.n));
   return (
-    <Marco nav="prod">
+    <Marco nav="prod" ancho="medio">
       <div style={{ display: "grid", gap: 4 }}><span className="eti">Resumen</span><h2>Reportes de venta</h2></div>
       <div className="aviso">
         <span className="eti">Ventas acordadas</span>

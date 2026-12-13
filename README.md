@@ -37,7 +37,7 @@ El MVP cubre el ciclo completo definido en la Actividad 1: **un productor public
 | RF-10 | `Solicitar`; `api.js` → `enviarSolicitud` |
 | RF-11, RF-12, RF-13 | `Solicitudes`; `api.js` → `solicitudesRecibidas`, `responderSolicitud`; `utils.js` → `enlaceWhatsApp` |
 | RF-14 | `Enviada`, `Seguimiento` (ruta `#/seguimiento/AG-XXXXX`) |
-| RNF-02 | Diseño de una columna desde 360 px (`styles.css`) |
+| RNF-02 | Diseño adaptable: una columna desde 360 px en celular; desde 760 px (tablet y PC) menú superior, catálogo con filtros laterales, detalle en dos columnas y formularios centrados (`styles.css`, `ui.jsx` → `Marco`) |
 | RNF-03 | `utils.js` → `comprimirFoto` deja cada foto en 200 KB o menos |
 | RNF-04 | Contraseñas con PBKDF2-SHA256 y sal aleatoria (`api.js` → `hashClave`); validación de todas las entradas en la capa de datos; GitHub Pages sirve el sitio por HTTPS |
 | RNF-05 | Casilla de autorización obligatoria; visibilidad restringida de los celulares |

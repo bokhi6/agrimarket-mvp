@@ -46,23 +46,48 @@ export function Pill({ estado }) {
 }
 
 // ---------- Marco común: barra superior, contenido y navegación inferior (layouts A, B y C) ----------
-export function Marco({ atras, titulo, nav, children }) {
-  const { sesion, ruta } = useApp();
+// En celular: barra con «Volver» o con la marca, y menú inferior.
+// En tablet y PC (desde 760 px): barra superior con todo el menú y el contenido con un ancho máximo
+// según el tipo de pantalla: "ancho" (listados), "medio" (panel, bandeja) o "estrecho" (formularios).
+export function Marco({ atras, titulo, nav, ancho = "ancho", children }) {
+  const { sesion, ruta, salir } = useApp();
   const actual = ruta[0];
+  const volver = () => (atras === true ? history.back() : ir(atras));
   const Boton = ({ r, i, t }) => (
     <button onClick={() => ir(r)} aria-current={actual === r ? "page" : undefined}>
       <Svg html={ICO[i]} />{t}
     </button>
   );
+  const Enlace = ({ r, t, activo = [r] }) => (
+    <button className="nav-pc-btn" onClick={() => ir(r)} aria-current={activo.includes(actual) ? "page" : undefined}>{t}</button>
+  );
   return (
     <>
+      <header className="barra barra-pc">
+        <button className="marca" onClick={() => ir("inicio")} aria-label="AgriMarket, ir al catálogo"><Svg html={ICO.hoja} />AgriMarket</button>
+        <nav className="nav-pc" aria-label="Menú principal">
+          <Enlace r="inicio" t="Catálogo" activo={["inicio", "producto", "productor", "solicitar"]} />
+          <Enlace r="seguimiento" t="Mis pedidos" activo={["seguimiento", "enviada"]} />
+          {sesion && <>
+            <span className="nav-pc-sep" aria-hidden="true" />
+            <Enlace r="panel" t="Mi panel" activo={["panel", "publicar", "editar", "mi-perfil"]} />
+            <Enlace r="solicitudes" t="Solicitudes" />
+            <Enlace r="reportes" t="Reportes" />
+          </>}
+        </nav>
+        <div className="der">
+          {sesion
+            ? <button className="btn btn-t chico" onClick={salir}>Cerrar sesión</button>
+            : <button className="btn btn-s chico" onClick={() => ir("vender")}>Vender aquí</button>}
+        </div>
+      </header>
       {atras ? (
-        <header className="barra">
-          <button className="atras" onClick={() => (atras === true ? history.back() : ir(atras))} aria-label="Volver"><Svg html={ICO.atras} />Volver</button>
+        <header className="barra barra-movil">
+          <button className="atras" onClick={volver} aria-label="Volver"><Svg html={ICO.atras} />Volver</button>
           <span className="eti" style={{ marginLeft: "auto" }}>{titulo}</span>
         </header>
       ) : (
-        <header className="barra">
+        <header className="barra barra-movil">
           <button className="marca" onClick={() => ir("inicio")} aria-label="AgriMarket, ir al catálogo"><Svg html={ICO.hoja} />AgriMarket</button>
           <div className="der">
             {sesion
@@ -71,7 +96,10 @@ export function Marco({ atras, titulo, nav, children }) {
           </div>
         </header>
       )}
-      <main className="contenido vista" key={ruta.join("/")}>{children}</main>
+      <main className={`contenido vista ${ancho}`} key={ruta.join("/")}>
+        {atras && <button className="atras volver-pc" onClick={volver}><Svg html={ICO.atras} />Volver{titulo ? <span className="eti" style={{ marginLeft: 8 }}>· {titulo}</span> : null}</button>}
+        {children}
+      </main>
       {nav === "cons" && (
         <nav className="nav" aria-label="Menú">
           <Boton r="inicio" i="casa" t="Catálogo" />
