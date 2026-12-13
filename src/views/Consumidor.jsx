@@ -189,10 +189,13 @@ export function Solicitar({ id }) {
       </div>
       <form className="pila" noValidate onSubmit={enviar}>
         <Campo id="s-cantidad" label="¿Cuánto necesita?" error={err.cantidad}>
-          <div className="fila" style={{ alignItems: "center" }}>
-            <input {...attrsError("s-cantidad", err.cantidad)} type="number" inputMode="numeric" min="1" max={p.cantidad} value={d.cantidad} onChange={(e) => set("cantidad")(e.target.value)} style={{ flex: "0 0 110px" }} />
-            <span style={{ flex: 1 }}><b>{p.unidad}</b> <span className="sub" style={{ fontSize: ".85rem" }}>(máximo {p.cantidad})</span></span>
+          {/* Mismos botones − y + del formulario de publicar (hallazgo H3: consistencia y menos escritura en el celular) */}
+          <div className="paso">
+            <button type="button" className="ico-btn" onClick={() => set("cantidad")(Math.max(1, (Number(d.cantidad) || 0) - 1))} aria-label="Restar uno">−</button>
+            <input {...attrsError("s-cantidad", err.cantidad)} type="number" inputMode="numeric" min="1" max={p.cantidad} value={d.cantidad} onChange={(e) => set("cantidad")(e.target.value)} />
+            <button type="button" className="ico-btn" onClick={() => set("cantidad")(Math.min(p.cantidad, (Number(d.cantidad) || 0) + 1))} aria-label="Sumar uno">+</button>
           </div>
+          <span className="ayuda">Unidad: <b>{p.unidad}</b> · máximo {p.cantidad}</span>
         </Campo>
         {Number(d.cantidad) > 0 && <p className="sub" style={{ marginTop: -8 }}>Total estimado: <b>{pesos(Number(d.cantidad) * p.precio)}</b></p>}
         <Campo id="s-nombre" label="Su nombre" error={err.nombre}>

@@ -60,7 +60,7 @@ export function Login() {
 export function Registro() {
   const { refrescarYo, avisar, sesion, yo } = useApp();
   const [paso, setPaso] = useState(sesion ? 2 : 1);
-  const [d, setD] = useState({ nombre: "", celular: "", clave: "" });
+  const [d, setD] = useState({ nombre: "", celular: "", clave: "", autoriza: false });
   const { err, ocupado, enviar } = useEnvio();
   async function paso1(e) {
     e.preventDefault();
@@ -79,6 +79,11 @@ export function Registro() {
         <Campo id="r-clave" label="Contraseña" ayuda="Mínimo 8 caracteres." error={err.clave}>
           <input {...attrsError("r-clave", err.clave)} type="password" autoComplete="new-password" value={d.clave} onChange={(e) => setD({ ...d, clave: e.target.value })} />
         </Campo>
+        <label className="check">
+          <input id="r-autoriza" type="checkbox" checked={d.autoriza} onChange={(e) => setD({ ...d, autoriza: e.target.checked })} aria-invalid={err.autoriza ? "true" : undefined} />
+          Acepto el tratamiento de mis datos personales (Ley 1581 de 2012).
+        </label>
+        {err.autoriza && <span className="err" role="alert">{err.autoriza}</span>}
         {err.general && <span className="err" role="alert">{err.general}</span>}
         <button className="btn btn-p full" type="submit" disabled={ocupado}>{ocupado ? "Creando…" : "Continuar"}</button>
       </form>
@@ -105,7 +110,7 @@ function FormPerfil({ titulo, encabezado, pasos, inicial, alGuardar, omitir }) {
     if (p) { await refrescarYo(); alGuardar(); }
   }
   return (
-    <Marco atras={pasos ? undefined : "panel"} titulo={titulo} ancho="estrecho">
+    <Marco atras="panel" titulo={titulo} ancho="estrecho">
       {pasos && <div className="pasos" aria-hidden="true"><span className="on" /><span className="on" /></div>}
       <div style={{ display: "grid", gap: 6 }}><h2>{encabezado}</h2><p className="sub">Esto ayuda a que los compradores confíen en usted.</p></div>
       <form className="pila" noValidate onSubmit={guardar}>
@@ -115,7 +120,6 @@ function FormPerfil({ titulo, encabezado, pasos, inicial, alGuardar, omitir }) {
         </div>
         <SubirFoto etiqueta="Foto de perfil (opcional)" texto="Toque para subir una foto suya o de su cultivo" foto={d.foto} setFoto={(f) => setD({ ...d, foto: f })} setError={(m) => setErr({ general: m })} />
         <Campo id="pf-desc" label="¿Qué cultiva? (opcional)"><textarea id="pf-desc" placeholder="Ej.: Papa y arveja, cosecha cada 3 meses" value={d.descripcion} onChange={(e) => setD({ ...d, descripcion: e.target.value })} /></Campo>
-        {pasos && <label className="check"><input type="checkbox" defaultChecked required /> Acepto el tratamiento de mis datos personales (Ley 1581 de 2012).</label>}
         {err.general && <div className="aviso rojo" role="alert">{err.general}</div>}
         <button className="btn btn-p full" type="submit" disabled={ocupado}>{pasos ? "Crear mi cuenta" : "Guardar cambios"}</button>
         {omitir && <button className="btn btn-t full" type="button" onClick={omitir}>Completar después</button>}

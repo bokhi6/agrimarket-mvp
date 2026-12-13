@@ -71,17 +71,18 @@ export function cerrarSesion() {
 }
 
 // ---------- Productores (HU-01, HU-02, HU-03) ----------
-export async function registrarProductor({ nombre, celular, clave }) {
+export async function registrarProductor({ nombre, celular, clave, autoriza }) {
   await cargar(); await espera();
   nombre = texto(nombre, 80);
   if (!nombre) throw new ErrorApi("Escriba su nombre.", "nombre");
   if (!celularValido(celular)) throw new ErrorApi("Escriba un celular de 10 números.", "celular");
   if (String(clave || "").length < 8) throw new ErrorApi("La contraseña debe tener al menos 8 caracteres.", "clave");
+  if (!autoriza) throw new ErrorApi("Debe aceptar el tratamiento de sus datos para crear la cuenta.", "autoriza"); // RNF-05, antes de guardar datos
   const cel = soloDigitos(celular);
   if (db.productores.some((p) => p.celular === cel))
     throw new ErrorApi("Este celular ya tiene una cuenta. Inicie sesión con él.", "celular");
   const { sal, hash } = await hashClave(clave);
-  const p = { id: nuevoId(db.productores), nombre, celular: cel, sal, hash, depto: "Cundinamarca", municipio: "", descripcion: "", foto: null, creado: new Date().toISOString() };
+  const p = { id: nuevoId(db.productores), nombre, celular: cel, sal, hash, depto: "Cundinamarca", municipio: "", descripcion: "", foto: null, autorizaDatos: new Date().toISOString(), creado: new Date().toISOString() };
   db.productores.push(p);
   guardar();
   abrirSesion(p.id, true);
